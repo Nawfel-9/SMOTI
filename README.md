@@ -11,7 +11,8 @@
 7. [Documentation de l'API](#documentation-de-lapi)
 8. [Exemples d'Utilisation](#exemples-dutilisation)
 9. [Discussion](#discussion)
-10. [Références](#références)
+10. [Référence](#référence)
+11. [Auteurs](#auteurs)
 
 ---
 
