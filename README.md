@@ -102,9 +102,7 @@ Pour prédire la valeur d'un nouvel échantillon :
 2. **Accumuler** les contributions de chaque nœud de régression rencontré
 3. **Ajouter** la valeur de la feuille
 
-$$
-\hat{y} = \sum_{i \in \text{chemin}} \left(\beta_{0,i} + \beta_{1,i}\cdot X_{j_i}\right) + \text{valeur\_feuille}
-$$
+`y_hat = sum_{i in chemin} (beta_0,i + beta_1,i * X_j_i) + valeur_feuille`
 
 ---
 
