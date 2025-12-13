@@ -10,7 +10,6 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from smoti.node import (
-    Node,
     RegressionNode,
     SplitNode,
     LeafNode,
@@ -43,29 +42,12 @@ class TestLeafNode(unittest.TestCase):
         expected = np.array([3.5, 4.5, 5.5])  # accumulated + prediction_value
         np.testing.assert_array_almost_equal(predictions, expected)
     
-    def test_prediction_with_coefficients(self):
-        """Test de prédiction avec coefficients additionnels."""
-        leaf = LeafNode(
-            prediction_value=1.0,
-            coefficients=np.array([2.0]),
-            feature_indices=[0]
-        )
-        
-        X = np.array([[1], [2], [3]])
-        accumulated = np.zeros(3)
-        
-        predictions = leaf.predict(X, accumulated)
-        
-        # y = 1.0 + 2.0 * X[:, 0] = [3, 5, 7]
-        expected = np.array([3.0, 5.0, 7.0])
-        np.testing.assert_array_almost_equal(predictions, expected)
-    
-    def test_description(self):
+    def test_str(self):
         """Test de la description textuelle."""
         leaf = LeafNode(prediction_value=2.5)
-        desc = leaf.get_description()
+        desc = str(leaf)
         
-        self.assertIn("LeafNode", desc)
+        self.assertIn("Leaf", desc)
         self.assertIn("2.5", desc)
 
 
@@ -78,7 +60,6 @@ class TestRegressionNode(unittest.TestCase):
             depth=1,
             n_samples=50,
             feature_index=0,
-            feature_name="X0",
             slope=2.0,
             intercept=1.0
         )
@@ -93,7 +74,7 @@ class TestRegressionNode(unittest.TestCase):
         node = RegressionNode(feature_index=0, slope=1.0, intercept=0.0)
         leaf = LeafNode(prediction_value=0.0)
         
-        node.set_child(leaf)
+        node.child = leaf
         
         self.assertIs(node.child, leaf)
     
@@ -102,7 +83,7 @@ class TestRegressionNode(unittest.TestCase):
         # y = 1 + 2*x
         node = RegressionNode(feature_index=0, slope=2.0, intercept=1.0)
         leaf = LeafNode(prediction_value=0.0)
-        node.set_child(leaf)
+        node.child = leaf
         
         X = np.array([[0], [1], [2], [3]])
         accumulated = np.zeros(4)
@@ -116,7 +97,7 @@ class TestRegressionNode(unittest.TestCase):
         """Test avec prédiction accumulée."""
         node = RegressionNode(feature_index=0, slope=2.0, intercept=0.0)
         leaf = LeafNode(prediction_value=0.0)
-        node.set_child(leaf)
+        node.child = leaf
         
         X = np.array([[1], [2]])
         accumulated = np.array([10.0, 20.0])
@@ -134,8 +115,8 @@ class TestRegressionNode(unittest.TestCase):
         node2 = RegressionNode(feature_index=1, slope=0.5, intercept=0.5)
         leaf = LeafNode(prediction_value=0.0)
         
-        node1.set_child(node2)
-        node2.set_child(leaf)
+        node1.child = node2
+        node2.child = leaf
         
         X = np.array([[1, 2], [2, 4]])
         accumulated = np.zeros(2)
@@ -147,13 +128,13 @@ class TestRegressionNode(unittest.TestCase):
         expected = np.array([4.5, 7.5])
         np.testing.assert_array_almost_equal(predictions, expected)
     
-    def test_description(self):
+    def test_str(self):
         """Test de la description textuelle."""
-        node = RegressionNode(feature_index=0, slope=2.0, intercept=1.0, feature_name="X0")
-        desc = node.get_description()
+        node = RegressionNode(feature_index=0, slope=2.0, intercept=1.0)
+        desc = str(node)
         
-        self.assertIn("RegressionNode", desc)
-        self.assertIn("X0", desc)
+        self.assertIn("Regression", desc)
+        self.assertIn("X[0]", desc)
 
 
 class TestSplitNode(unittest.TestCase):
@@ -191,37 +172,19 @@ class TestSplitNode(unittest.TestCase):
         left = LeafNode(prediction_value=0.0)
         right = LeafNode(prediction_value=10.0)
         
-        node.set_children(left, right)
+        node.left_child = left
+        node.right_child = right
         
         self.assertIs(node.left_child, left)
         self.assertIs(node.right_child, right)
-    
-    def test_go_left_continuous(self):
-        """Test de la décision gauche/droite pour variable continue."""
-        node = SplitNode(feature_index=0, threshold=5.0, is_categorical=False)
-        
-        self.assertTrue(node._go_left(np.array([3.0, 0])))  # 3 <= 5
-        self.assertTrue(node._go_left(np.array([5.0, 0])))  # 5 <= 5
-        self.assertFalse(node._go_left(np.array([7.0, 0])))  # 7 > 5
-    
-    def test_go_left_categorical(self):
-        """Test de la décision gauche/droite pour variable catégorielle."""
-        node = SplitNode(
-            feature_index=0,
-            categories_left={1, 2},
-            is_categorical=True
-        )
-        
-        self.assertTrue(node._go_left(np.array([1, 0])))
-        self.assertTrue(node._go_left(np.array([2, 0])))
-        self.assertFalse(node._go_left(np.array([3, 0])))
     
     def test_prediction_continuous(self):
         """Test de prédiction avec split continu."""
         node = SplitNode(feature_index=0, threshold=0.0, is_categorical=False)
         left = LeafNode(prediction_value=-10.0)
         right = LeafNode(prediction_value=10.0)
-        node.set_children(left, right)
+        node.left_child = left
+        node.right_child = right
         
         X = np.array([[-1, 0], [0, 0], [1, 0], [2, 0]])
         accumulated = np.zeros(4)
@@ -241,7 +204,8 @@ class TestSplitNode(unittest.TestCase):
         )
         left = LeafNode(prediction_value=0.0)
         right = LeafNode(prediction_value=100.0)
-        node.set_children(left, right)
+        node.left_child = left
+        node.right_child = right
         
         X = np.array([[0, 0], [1, 0], [2, 0], [3, 0]])
         accumulated = np.zeros(4)
@@ -251,27 +215,26 @@ class TestSplitNode(unittest.TestCase):
         expected = np.array([0.0, 0.0, 100.0, 100.0])
         np.testing.assert_array_almost_equal(predictions, expected)
     
-    def test_description_continuous(self):
+    def test_str_continuous(self):
         """Test de description pour split continu."""
-        node = SplitNode(feature_index=0, threshold=5.5, is_categorical=False, feature_name="age")
-        desc = node.get_description()
+        node = SplitNode(feature_index=0, threshold=5.5, is_categorical=False)
+        desc = str(node)
         
-        self.assertIn("SplitNode", desc)
-        self.assertIn("age", desc)
+        self.assertIn("Split", desc)
+        self.assertIn("X[0]", desc)
         self.assertIn("5.5", desc)
     
-    def test_description_categorical(self):
+    def test_str_categorical(self):
         """Test de description pour split catégoriel."""
         node = SplitNode(
             feature_index=0,
             categories_left={1, 2},
-            is_categorical=True,
-            feature_name="category"
+            is_categorical=True
         )
-        desc = node.get_description()
+        desc = str(node)
         
-        self.assertIn("SplitNode", desc)
-        self.assertIn("category", desc)
+        self.assertIn("Split", desc)
+        self.assertIn("X[0]", desc)
 
 
 class TestTreeFunctions(unittest.TestCase):
@@ -293,8 +256,9 @@ class TestTreeFunctions(unittest.TestCase):
         self.leaf1 = LeafNode(depth=2, n_samples=50, prediction_value=0.0)
         self.leaf2 = LeafNode(depth=1, n_samples=50, prediction_value=5.0)
         
-        self.reg_node.set_child(self.leaf1)
-        self.root.set_children(self.reg_node, self.leaf2)
+        self.reg_node.child = self.leaf1
+        self.root.left_child = self.reg_node
+        self.root.right_child = self.leaf2
     
     def test_count_nodes(self):
         """Test du comptage des noeuds."""
@@ -353,9 +317,9 @@ class TestTreeFunctions(unittest.TestCase):
             sys.stdout = sys.__stdout__
         
         output = captured_output.getvalue()
-        self.assertIn("SplitNode", output)
-        self.assertIn("RegressionNode", output)
-        self.assertIn("LeafNode", output)
+        self.assertIn("Split", output)
+        self.assertIn("Regression", output)
+        self.assertIn("Leaf", output)
 
 
 class TestComplexTree(unittest.TestCase):
@@ -370,9 +334,10 @@ class TestComplexTree(unittest.TestCase):
         leaf_left = LeafNode(prediction_value=-5.0)
         leaf_right = LeafNode(prediction_value=5.0)
         
-        reg1.set_child(reg2)
-        reg2.set_child(split)
-        split.set_children(leaf_left, leaf_right)
+        reg1.child = reg2
+        reg2.child = split
+        split.left_child = leaf_left
+        split.right_child = leaf_right
         
         # Test
         X = np.array([

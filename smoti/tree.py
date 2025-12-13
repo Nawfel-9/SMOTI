@@ -62,7 +62,11 @@ class SMOTITreeRegressor:
     
     def fit(self, X, y):
         """Entraîne le modèle SMOTI sur les données."""
-        X = np.asarray(X, dtype=float)
+        try:
+            X = np.asarray(X, dtype=float)
+        except ValueError:
+            raise ValueError("Les données doivent être numériques. Veuillez encoder les variables catégorielles.")
+            
         y = np.asarray(y, dtype=float)
         
         self.n_features_ = X.shape[1]

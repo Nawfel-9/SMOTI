@@ -70,6 +70,27 @@ def compute_variance(y):
     return float(np.var(y, ddof=1))
 
 
+def compute_bic(sse, n_samples, n_parameters):
+    """Critère d'information bayésien (BIC)."""
+    if n_samples == 0 or sse <= 0:
+        return float('inf')
+    return n_samples * np.log(sse / n_samples) + n_parameters * np.log(n_samples)
+
+
+def compute_aic(sse, n_samples, n_parameters):
+    """Critère d'information d'Akaike (AIC)."""
+    if n_samples == 0 or sse <= 0:
+        return float('inf')
+    return n_samples * np.log(sse / n_samples) + 2 * n_parameters
+
+
+def compute_adjusted_r_squared(r_squared, n_samples, n_predictors):
+    """R² ajusté."""
+    if n_samples <= n_predictors + 1:
+        return 0.0
+    return 1 - (1 - r_squared) * (n_samples - 1) / (n_samples - n_predictors - 1)
+
+
 # === RÉSIDUALISATION (transformation des données) ===
 
 def residualize_target(X, y, feature_idx, slope, intercept):

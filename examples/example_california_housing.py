@@ -123,12 +123,12 @@ def main():
     print("-" * 70)
     
     # Analyse détaillée du meilleur modèle SMOTI
-    print("\n5. Analyse détaillée du modèle SMOTI (α=0.5)...")
+    print("\n5. Analyse détaillée du modèle SMOTI (α=0.2)...")
     
     smoti_model = SMOTITreeRegressor(
         max_depth=8, 
         min_samples_leaf=20, 
-        alpha=0.5,
+        alpha=0.2,
         min_improvement=0.001
     )
     smoti_model.fit(X_train, y_train)
@@ -178,7 +178,7 @@ def main():
           f"avec R² = {best_model['r2_test']:.4f}")
     
     # Comparer SMOTI avec Decision Tree
-    smoti_result = next((r for r in results if 'SMOTI' in r['name'] and 'α=0.5' in r['name']), None)
+    smoti_result = next((r for r in results if 'SMOTI' in r['name'] and 'α=0.2' in r['name']), None)
     dt_result = next((r for r in results if r['name'] == 'Decision Tree'), None)
     
     if smoti_result and dt_result:

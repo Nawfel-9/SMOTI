@@ -21,7 +21,7 @@ from smoti.utils import (
     find_best_split_categorical,
     evaluate_regression_node,
     evaluate_split_node,
-    partition_data_by_split,
+    partition_data,
     detect_feature_types,
     compute_bic,
     compute_aic,
@@ -122,7 +122,7 @@ class TestResidualisation(unittest.TestCase):
             [4, 8, 0]
         ], dtype=float)
         
-        residuals = residualize_feature(X, regression_feature_idx=0, target_feature_idx=1)
+        residuals = residualize_feature(X, reg_feature_idx=0, target_feature_idx=1)
         
         # Les résidus devraient être proches de 0
         np.testing.assert_array_almost_equal(residuals, np.zeros(4), decimal=5)
@@ -140,7 +140,7 @@ class TestResidualisation(unittest.TestCase):
         X_trans, y_trans = transform_data_after_regression(
             X=X,
             y=y,
-            regression_feature_idx=0,
+            reg_feature_idx=0,
             slope=2.0,
             intercept=0.0,
             continuous_features=[1],
@@ -202,7 +202,7 @@ class TestSplits(unittest.TestCase):
         X = np.array([[1, 0], [2, 0], [3, 0], [4, 0]], dtype=float)
         y = np.array([1, 2, 3, 4], dtype=float)
         
-        X_left, y_left, idx_left, X_right, y_right, idx_right = partition_data_by_split(
+        X_left, y_left, X_right, y_right = partition_data(
             X, y, feature_idx=0, threshold=2.5, is_categorical=False
         )
         
@@ -214,7 +214,7 @@ class TestSplits(unittest.TestCase):
         X = np.array([[1, 0], [2, 0], [3, 0], [1, 0]], dtype=float)
         y = np.array([1, 2, 3, 4], dtype=float)
         
-        X_left, y_left, idx_left, X_right, y_right, idx_right = partition_data_by_split(
+        X_left, y_left, X_right, y_right = partition_data(
             X, y, feature_idx=0, categories_left={1, 2}, is_categorical=True
         )
         

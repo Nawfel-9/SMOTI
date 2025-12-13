@@ -9,4 +9,8 @@ Référence:
 """
 
 from .tree import SMOTITreeRegressor
+
+__all__ = ["SMOTITreeRegressor"]
+
+from .tree import SMOTITreeRegressor
 from .node import RegressionNode, SplitNode, LeafNode
