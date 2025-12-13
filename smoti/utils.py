@@ -108,6 +108,8 @@ def residualize_feature(X, reg_feature_idx, target_feature_idx):
     Résidualise une variable par rapport à une autre.
     
     Retire l'effet de X[reg_feature_idx] sur X[target_feature_idx].
+    
+    Retourne: (residuals, slope, intercept)
     """
     x_reg = X[:, reg_feature_idx]
     x_target = X[:, target_feature_idx]
@@ -117,7 +119,7 @@ def residualize_feature(X, reg_feature_idx, target_feature_idx):
     
     # Résidus
     predictions = intercept + slope * x_reg
-    return x_target - predictions
+    return x_target - predictions, slope, intercept
 
 
 def transform_data_after_regression(X, y, reg_feature_idx, slope, intercept, 
@@ -130,9 +132,10 @@ def transform_data_after_regression(X, y, reg_feature_idx, slope, intercept,
     2. Les autres variables continues sont résidués par rapport à X[reg_feature_idx]
     3. Les variables catégorielles restent inchangées
     
-    Retourne: (X_transformed, y_transformed)
+    Retourne: (X_transformed, y_transformed, transformations)
     """
     X_transformed = X.copy()
+    transformations = {}
     
     # Résidualiser y
     y_transformed = residualize_target(X, y, reg_feature_idx, slope, intercept)
@@ -140,9 +143,11 @@ def transform_data_after_regression(X, y, reg_feature_idx, slope, intercept,
     # Résidualiser les autres variables continues
     for feat_idx in continuous_features:
         if feat_idx != reg_feature_idx:
-            X_transformed[:, feat_idx] = residualize_feature(X, reg_feature_idx, feat_idx)
+            residuals, s, i = residualize_feature(X, reg_feature_idx, feat_idx)
+            X_transformed[:, feat_idx] = residuals
+            transformations[feat_idx] = {"slope": s, "intercept": i}
     
-    return X_transformed, y_transformed
+    return X_transformed, y_transformed, transformations
 
 
 # === RECHERCHE DU MEILLEUR SPLIT ===
@@ -172,7 +177,7 @@ def find_best_split_continuous(X, y, feature_idx, min_samples_leaf):
     best_reduction = float('-inf')
     
     # Parcourir les seuils possibles
-    for i in range(min_samples_leaf, n - min_samples_leaf):
+    for i in range(min_samples_leaf, n - min_samples_leaf + 1):
         # Éviter de couper entre valeurs identiques
         if x_sorted[i] == x_sorted[i - 1]:
             continue

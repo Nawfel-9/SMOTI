@@ -221,15 +221,16 @@ class SMOTITreeRegressor:
         slope = reg_info["slope"]
         intercept = reg_info["intercept"]
         
-        # Créer le noeud
-        node = RegressionNode(feat_idx, slope, intercept, n, depth)
-        
         # Résidualiser les données (transformation SMOTI)
-        new_avail_cont = avail_cont - {feat_idx}
-        X_trans, y_trans = transform_data_after_regression(
+        # Note: On garde la variable dans new_avail_cont pour permettre des splits futurs sur cette variable
+        new_avail_cont = avail_cont.copy()
+        X_trans, y_trans, transformations = transform_data_after_regression(
             X, y, feat_idx, slope, intercept,
             list(new_avail_cont), list(avail_cat)
         )
+        
+        # Créer le noeud
+        node = RegressionNode(feat_idx, slope, intercept, n, depth, transformations)
         
         # Construire l'enfant
         node.child = self._build_tree(X_trans, y_trans, depth + 1, new_avail_cont, avail_cat)

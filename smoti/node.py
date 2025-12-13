@@ -18,12 +18,13 @@ class RegressionNode:
     La prédiction est ajoutée à la prédiction accumulée le long du chemin.
     """
     
-    def __init__(self, feature_index, slope, intercept, n_samples=0, depth=0):
+    def __init__(self, feature_index, slope, intercept, n_samples=0, depth=0, transformations=None):
         self.feature_index = feature_index
         self.slope = slope
         self.intercept = intercept
         self.n_samples = n_samples
         self.depth = depth
+        self.transformations = transformations if transformations is not None else {}
         self.child = None  # Un seul enfant
     
     def predict(self, X, accumulated):
@@ -36,7 +37,14 @@ class RegressionNode:
         new_accumulated = accumulated + contribution
         
         if self.child is not None:
-            return self.child.predict(X, new_accumulated)
+            # Transform X for the child
+            X_child = X.copy()
+            for feat_idx, params in self.transformations.items():
+                # x_target_new = x_target - (intercept + slope * x_reg)
+                prediction = params["intercept"] + params["slope"] * X[:, self.feature_index]
+                X_child[:, feat_idx] = X[:, feat_idx] - prediction
+            
+            return self.child.predict(X_child, new_accumulated)
         return new_accumulated
     
     def __str__(self):
