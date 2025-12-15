@@ -1,6 +1,6 @@
 # SMOTI - Stepwise Model Tree Induction
 
-## 📋 Table des Matières
+## Table des Matières
 
 1. [Introduction](#introduction)
 2. [Motivation](#motivation)
@@ -558,15 +558,15 @@ for name, model in models.items():
 
 ### Étudiants
 
-| Nom | Prénom | Rôle |
-|-----|--------|------|
-| EL KHAMKHOUMI | Naoufal |      |
-| BOUTRID | Mourad |      |
-| MOUKHASSE | Yassine |      |
+| Nom | Prénom |
+|-----|--------|
+| EL KHAMKHOUMI | Naoufal |
+| BOUTRID | Mourad |
+| MOKHASS | Yassine |
 
 ### Encadrant
 
-Professeur : Mr. **M. HOSSNI**
+Professeur : Mr. **M. HOSNI**
 
 ---
 
