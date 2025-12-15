@@ -47,7 +47,7 @@ env/
 htmlcov/
 .tox/
 .nox/
-
+tests/
 # mypy
 .mypy_cache/
 
