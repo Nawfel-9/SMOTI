@@ -1,0 +1,26 @@
+---
+import Fig from '../Fig.astro';
+---
+<Fig n={2} h={250} alt="A split node sends rows left or right. A regression node subtracts a line and keeps all rows together. A leaf adds a constant.">
+  <Fragment slot="art">
+    <text x="0" y="18" class="p">a</text><text x="16" y="18" class="h">Split</text>
+    <path d="M110 84L55 150M110 84L165 150" class="l" marker-end="url(#a2)" />
+    <circle cx="110" cy="66" r="24" class="box" /><text x="110" y="71" class="m c">x ≤ θ</text>
+    <text x="60" y="112" class="s e">yes</text><text x="160" y="112" class="s">no</text>
+    <rect x="26" y="156" width="58" height="22" class="tmodel" /><rect x="136" y="156" width="58" height="22" class="tmodel" />
+    <text x="110" y="206" class="c">divides the rows</text><text x="110" y="224" class="s c">two branches</text>
+
+    <text x="265" y="18" class="p">b</text><text x="281" y="18" class="h">Regression</text>
+    <rect x="320" y="42" width="120" height="48" class="box" style="stroke:var(--grid);fill:var(--grid-soft)" />
+    <text x="380" y="71" class="m c">β₀ + β₁ x</text>
+    <path d="M380 92V150" class="l grid" marker-end="url(#ag2)" /><rect x="320" y="156" width="120" height="22" class="tgrid" />
+    <text x="392" y="126" class="s">what is left of y</text>
+    <text x="380" y="206" class="c">keeps all the rows</text><text x="380" y="224" class="s c">one branch</text>
+
+    <text x="530" y="18" class="p">c</text><text x="546" y="18" class="h">Leaf</text>
+    <path d="M645 42V88" class="l" marker-end="url(#a2)" /><rect x="600" y="94" width="90" height="42" class="box" style="stroke:var(--sun);fill:var(--sun-soft)" />
+    <text x="645" y="121" class="m c">mean</text>
+    <text x="645" y="206" class="c">ends the path</text><text x="645" y="224" class="s c">mean of what is left</text>
+  </Fragment>
+  <slot />
+</Fig>

@@ -1,0 +1,28 @@
+---
+title: Un arbre de décision qui sait tracer des droites
+description: Une implémentation de SMOTI, induction pas à pas d’arbres de modèles, en Python et NumPy.
+---
+import Idea from '../../../components/figures/Idea.astro';
+
+<p class="byline">Naoufal El Khamkhoumi, Mourad Boutrid, Yassine Mokhass. Encadrant : Pr M. Hosni.</p>
+
+<p class="abstract">Un arbre de décision prédit des constantes : pour suivre une pente, il lui faut un escalier. SMOTI ajoute un second type de nœud qui ajuste une droite. Ce projet implémente l'algorithme entièrement en Python et mesure quand il est utile.</p>
+
+<Idea>Les mêmes 160 points. L'arbre de décision approche chaque pente par des marches (a). SMOTI trouve le saut et une droite de chaque côté (b).</Idea>
+
+## Résultats principaux
+
+| Question | Réponse |
+|---|---|
+| Retrouve-t-il une règle connue ? | Oui. Sur des données qui mélangent pentes et saut, les coefficients trouvés sont à 0,03 près des vrais, sauf une constante à 0,04. |
+| Quand bat-il un arbre de décision ? | Quand pentes et sauts sont mélangés : R² de 0,975, contre 0,902 pour un arbre de même profondeur. |
+| Est-il utile sur des données réelles ? | Il rend l'arbre plus petit, pas plus précis. Sur California Housing, 46 feuilles font le travail de 189. |
+| Quel est son coût ? | Le temps. L'entraînement prend 46 secondes, contre 0,1 pour l'arbre de scikit-learn. |
+
+## Par où commencer
+
+- Pour comprendre la méthode, lisez [L'idée](./report/idea/) et [L'algorithme](./report/algorithm/).
+- Pour voir les preuves, allez aux [Résultats](./report/results/).
+- Pour l'essayer sur vos données, ouvrez [Installer et utiliser](./guide/use/).
+
+L'algorithme a été publié par Malerba, Esposito, Ceci et Appice : *Top-down induction of model trees with regression and splitting nodes*, IEEE Transactions on Pattern Analysis and Machine Intelligence, 26(5), 2004.

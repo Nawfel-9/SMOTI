@@ -1,0 +1,44 @@
+---
+title: Résultats
+description: Tests sur des données dont la règle est connue, puis sur California Housing.
+---
+import Tree from '../../../../components/figures/Tree.astro';
+import Scores from '../../../../components/figures/Scores.astro';
+import Housing from '../../../../components/figures/Housing.astro';
+
+Tous les scores sont mesurés sur des données absentes de l'entraînement. R² vaut 1 pour une prédiction parfaite et 0 si l'on prédit toujours la moyenne.
+
+## Retrouver une règle connue
+
+Le test le plus clair est un jeu de données dont la formule est connue. La pente de la première variable est la même partout, tandis que celle de la troisième change de signe avec la deuxième.
+
+<Tree>La règle cachée (a) et l'arbre ajusté sur 400 lignes bruitées (b). Chaque chemin se lit comme une formule.</Tree>
+
+SMOTI trouve la partition en zéro et les deux paires de pentes. À gauche, il ajoute une dernière partition inutile, d'une valeur de 0,15 pour 19 lignes.
+
+## Trois types de données
+
+<Scores>Moyenne sur 20 jeux aléatoires de 400 lignes, testés sur 2 000 nouvelles lignes. Les deux arbres ont la même profondeur maximale.</Scores>
+
+| Données | SMOTI | Arbre de décision | Régression linéaire |
+|---|---|---|---|
+| Droites seulement | **0,994** | 0,780 | **0,994** |
+| Sauts seulement | **0,984** | **0,984** | 0,603 |
+| Droites et sauts | **0,975** | 0,902 | 0,713 |
+
+SMOTI s'adapte aux données. Sur des droites, il utilise trois régressions et aucune partition. Sur des sauts, il se comporte comme un arbre de décision. **Il gagne quand les deux sont présents**, ce pour quoi il a été conçu.
+
+## California Housing
+
+Ce jeu contient 20 640 districts, huit variables et le prix médian des logements comme cible, en centaines de milliers de dollars. Un cinquième est gardé pour le test.
+
+| Modèle | R² | Erreur moyenne | Feuilles | Entraînement |
+|---|---|---|---|---|
+| Régression linéaire | 0,576 | 0,533 | aucune | moins de 0,1 s |
+| Arbre de décision | 0,682 | 0,445 | 189 | 0,1 s |
+| SMOTI par défaut (α = 0,5) | 0,681 | 0,459 | 46 | 46 s |
+| Forêt aléatoire | 0,739 | 0,403 | 50 arbres | 0,8 s |
+
+<Housing>Précision selon la taille pour cinq valeurs de α. Les arbres ont une profondeur maximale de 8 et au moins 20 lignes par feuille.</Housing>
+
+**SMOTI égale l'arbre de décision avec un quart des feuilles.** Avec α = 0,8, il ne garde que deux feuilles et douze régressions, et atteint encore 0,665. Il n'est pas plus précis que l'arbre, et une forêt aléatoire bat les deux.

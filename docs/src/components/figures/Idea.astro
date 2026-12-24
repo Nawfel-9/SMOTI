@@ -1,0 +1,19 @@
+---
+import Fig from '../Fig.astro';
+import data from '../../data/results.json';
+const d = data.one;
+const X = (o: number, v: number) => (o + v * 33).toFixed(1), Y = (v: number) => (250 - v * 15.5).toFixed(1);
+const path = (o: number, v: number[]) => 'M' + v.map((y, i) => `${X(o, d.grid[i])} ${Y(y)}`).join('L');
+const P = [['a', `Decision tree, ${d.tree_leaves} leaves`, 20, d.tree, 'sun'], ['b', `SMOTI, ${d.smoti_leaves} leaves`, 410, d.smoti, 'grid']] as const;
+---
+<Fig n={1} h={300} alt="The same points fitted by a staircase with eight steps and by two straight segments.">
+  <Fragment slot="art">
+    {P.map(([k, t, o, v, c]) => <g>
+      <text x={o} y="18" class="p">{k}</text><text x={o + 16} y="18" class="h">{t}</text>
+      {d.x.map((x, i) => <circle cx={X(o, x)} cy={Y(d.y[i])} r="2" fill="var(--ink-2)" opacity=".55" />)}
+      <path d={path(o, v)} class={`l ${c}`} style="stroke-width:2.6" />
+      <path d={`M${o} 250h330`} class="l" /><text x={o + 165} y="272" class="s c">x</text><text x={o - 4} y="44" class="s">y</text>
+    </g>)}
+  </Fragment>
+  <slot />
+</Fig>

@@ -1,0 +1,66 @@
+---
+title: Install and use
+description: Fit a SMOTI tree on your own data.
+---
+
+## Install
+
+Python 3.8 or newer is required.
+
+```bash
+git clone https://github.com/Nawfel-9/SMOTI
+cd SMOTI
+pip install -r requirements.txt
+```
+
+## Fit a model
+
+```python
+import numpy as np
+from smoti import SMOTITreeRegressor
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(400, 3))
+y = 2 * X[:, 0] + 4 * (X[:, 1] > 0) + rng.normal(size=400) * 0.3
+
+model = SMOTITreeRegressor(max_depth=4, min_samples_leaf=10)
+model.fit(X, y)
+
+print(model.score(X, y))   # R²
+model.print_tree()         # the structure, as text
+```
+
+## Parameters
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `max_depth` | 10 | longest path, counting regressions and splits |
+| `min_samples_leaf` | 5 | fewest rows on each side of a split |
+| `min_samples_split` | 10 | fewest rows needed to continue |
+| `min_improvement` | 0.01 | smallest weighted gain that justifies a node |
+| `alpha` | 0.5 | preference for lines (near 1) or splits (near 0) |
+| `categorical_features` | none | column numbers to treat as categories |
+
+A column with at most 10 different values, all whole numbers, is treated as a category even if you do not list it.
+
+Start with the defaults. If the tree is hard to read, raise `alpha`. If it misses obvious groups, lower it.
+
+## Methods
+
+| Method | Returns |
+|---|---|
+| `fit(X, y)` | the fitted model |
+| `predict(X)` | one value per row |
+| `score(X, y)` | R² |
+| `get_depth()`, `get_n_leaves()`, `get_n_nodes()` | size of the tree |
+| `get_feature_importances()` | share of rows that pass through nodes using each variable |
+
+## Examples and measurements
+
+```bash
+python examples/example_node_types.py          # lines, jumps and mixed data
+python examples/example_california_housing.py  # comparison with scikit-learn
+python docs/evaluation/evaluate.py             # every number on this site
+```
+
+The code is in `smoti/`: `tree.py` builds the tree, `node.py` holds the three kinds of node, and `utils.py` finds lines and thresholds.

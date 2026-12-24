@@ -1,0 +1,44 @@
+---
+title: Results
+description: Tests on data with a known rule, then on California Housing.
+---
+import Tree from '../../../components/figures/Tree.astro';
+import Scores from '../../../components/figures/Scores.astro';
+import Housing from '../../../components/figures/Housing.astro';
+
+All scores are measured on data not used for training. R² is 1 for a perfect prediction and 0 for always predicting the mean.
+
+## Recovering a known rule
+
+The clearest test is a dataset whose formula is known. The slope of the first variable is the same for all rows, while the slope of the third changes sign with the second.
+
+<Tree>The hidden rule (a) and the tree fitted to 400 noisy rows (b). Each path reads like a formula.</Tree>
+
+SMOTI finds the split at zero and both pairs of slopes. On the left it adds one unnecessary split at the end, worth 0.15 for 19 rows.
+
+## Three kinds of data
+
+<Scores>Average over 20 random datasets of 400 rows, tested on 2,000 new rows. Both trees have the same maximum depth.</Scores>
+
+| Data | SMOTI | Decision tree | Linear regression |
+|---|---|---|---|
+| Straight lines only | **0.994** | 0.780 | **0.994** |
+| Jumps only | **0.984** | **0.984** | 0.603 |
+| Lines and jumps | **0.975** | 0.902 | 0.713 |
+
+SMOTI adapts to the data. On straight lines it used three regressions and no split. On jumps it behaved like a decision tree. **It wins when both are present**, which is what it was designed for.
+
+## California Housing
+
+This dataset has 20,640 districts, eight variables and the median house price as the target, in units of $100,000. One fifth is kept for testing.
+
+| Model | R² | Mean error | Leaves | Training time |
+|---|---|---|---|---|
+| Linear regression | 0.576 | 0.533 | none | under 0.1 s |
+| Decision tree | 0.682 | 0.445 | 189 | 0.1 s |
+| SMOTI, default (α = 0.5) | 0.681 | 0.459 | 46 | 46 s |
+| Random forest | 0.739 | 0.403 | 50 trees | 0.8 s |
+
+<Housing>Accuracy against size for five values of α. The trees have a maximum depth of 8 and at least 20 rows per leaf.</Housing>
+
+**SMOTI matches the decision tree with a quarter of the leaves.** At α = 0.8 it keeps only two leaves and twelve regressions, and still reaches 0.665. It is not more accurate than the tree, and a random forest beats both.

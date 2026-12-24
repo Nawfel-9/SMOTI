@@ -1,0 +1,23 @@
+---
+import Fig from '../Fig.astro';
+import data from '../../data/results.json';
+const { x, y } = data.one, n = x.length, mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+const mx = mean(x), my = mean(y);
+const b = x.reduce((s, v, i) => s + (v - mx) * (y[i] - my), 0) / x.reduce((s, v) => s + (v - mx) ** 2, 0), a = my - b * mx;
+const r = y.map((v, i) => v - a - b * x[i]);
+const X = (o: number, v: number) => (o + v * 31).toFixed(1), Y = (v: number) => (222 - v * 12.5).toFixed(1), R = (v: number) => (130 - v * 26).toFixed(1);
+---
+<Fig n={3} h={280} alt="Left: points with one fitted line. Right: after subtracting the line, the remaining values reveal a jump at x = 6.">
+  <Fragment slot="art">
+    <text x="0" y="18" class="p">a</text><text x="16" y="18" class="h">Fit one line</text>
+    {x.map((v, i) => <circle cx={X(0, v)} cy={Y(y[i])} r="2" fill="var(--ink-2)" opacity=".6" />)}
+    <path d={`M0 ${Y(a)}L310 ${Y(a + 10 * b)}`} class="l grid" style="stroke-width:2.6" /><path d="M0 230H310" class="l" />
+    <path d="M330 130H402" class="l" marker-end="url(#a3)" /><text x="366" y="120" class="s c">subtract</text>
+    <text x="430" y="18" class="p">b</text><text x="446" y="18" class="h">What is left</text>
+    <path d="M430 130H740" class="l thin" />
+    {x.map((v, i) => <circle cx={X(430, v)} cy={R(r[i])} r="2" fill="var(--ink-2)" opacity=".6" />)}
+    <path d={`M${X(430, 6)} 36V230`} class="l sun dash" /><text x={X(430, 6.15)} y="48" class="sunt">split here</text>
+    <path d="M430 230H740" class="l" /><text x="155" y="256" class="s c">x</text><text x="585" y="256" class="s c">x</text>
+  </Fragment>
+  <slot />
+</Fig>

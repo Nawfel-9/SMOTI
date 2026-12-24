@@ -1,0 +1,28 @@
+---
+title: The idea
+description: Why one kind of node is not enough.
+---
+import Nodes from '../../../components/figures/Nodes.astro';
+
+Two simple models dominate tabular regression, and each has a blind spot.
+
+| Model | Good at | Blind spot |
+|---|---|---|
+| Linear regression | slopes that hold everywhere | jumps and different behaviour between groups |
+| Decision tree | jumps and groups | slopes, which it approximates with many small steps |
+
+Model trees combine them by placing linear models in the leaves of a tree. SMOTI goes further: **lines can appear anywhere in the tree, not only at the end.** A slope shared by all rows is captured once, near the root, instead of being estimated again in every leaf.
+
+## Three kinds of node
+
+<Nodes>The tree is built from three parts. Only the split divides the data.</Nodes>
+
+A **split** works as in a decision tree. It compares one variable with a threshold, or checks whether a category belongs to a set, and sends each row to one of two branches.
+
+A **regression** fits a line on one variable. All rows continue together, but the target is replaced by what the line did not explain.
+
+A **leaf** ends the path with the mean of what remains.
+
+## Making a prediction
+
+A new row travels from the root to a leaf. Each regression on its way adds the value of its line, and the leaf adds its mean. The prediction is the sum, so it can be read as a short formula that is valid for one group of rows.

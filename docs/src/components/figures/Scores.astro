@@ -1,0 +1,21 @@
+---
+import Fig from '../Fig.astro';
+import data from '../../data/results.json';
+const s = data.synthetic.scores, X = (v: number) => 190 + (v - 0.5) * 1080;
+const rows = [['linear', 'Straight lines only'], ['jumps', 'Jumps only'], ['mixed', 'Lines and jumps']] as const;
+---
+<Fig n={5} h={230} alt="Dot plot. SMOTI equals the best model on lines and on jumps, and beats both when they are mixed.">
+  <Fragment slot="art">
+    {[0.5, 0.6, 0.7, 0.8, 0.9, 1].map((v) => <g><path d={`M${X(v)} 34V186`} class="l thin" /><text x={X(v)} y="206" class="s c">{v.toFixed(1)}</text></g>)}
+    {rows.map(([k, t], i) => { const y = 60 + i * 50, r = s[k]; return <g>
+      <text x="0" y={y + 5} class="h">{t}</text>
+      <path d={`M${X(Math.min(...Object.values(r)))} ${y}H${X(Math.max(...Object.values(r)))}`} class="l" style="stroke:var(--rule)" />
+      <rect x={X(r['Linear regression']) - 5} y={y - 5} width="10" height="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" />
+      <circle cx={X(r['Decision tree'])} cy={y} r="10" fill="none" class="l sun" style="stroke-width:2.4" />
+      <circle cx={X(r.SMOTI)} cy={y} r="5.500" class="fgrid" />
+    </g>; })}
+    <circle cx="200" cy="12" r="5.500" class="fgrid" /><text x="212" y="16">SMOTI</text><circle cx="290" cy="12" r="7" class="l sun" style="stroke-width:2.4" /><text x="304" y="16">decision tree</text>
+    <rect x="410" y="7" width="10" height="10" fill="none" stroke="var(--ink)" stroke-width="1.5" /><text x="428" y="16">linear regression</text><text x="740" y="226" class="s e">R² on new data</text>
+  </Fragment>
+  <slot />
+</Fig>

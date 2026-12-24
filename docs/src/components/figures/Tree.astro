@@ -1,0 +1,23 @@
+---
+import Fig from '../Fig.astro';
+---
+<Fig n={4} h={330} alt="The fitted tree: a split on x2 at zero, then two regressions on each side. The coefficients match the hidden formula.">
+  <Fragment slot="art">
+    <text x="0" y="18" class="p">a</text><text x="16" y="18" class="h">Hidden rule</text>
+    <text x="0" y="48" class="m">y = 2 x₁ + 4 + x₃</text><text x="150" y="48" class="s">if x₂ is positive</text>
+    <text x="0" y="74" class="m">y = 2 x₁ − x₃</text><text x="150" y="74" class="s">otherwise</text>
+    <text x="0" y="100" class="s">plus noise, 400 rows</text>
+    <text x="300" y="18" class="p">b</text><text x="316" y="18" class="h">Tree found by SMOTI</text>
+    <circle cx="530" cy="66" r="30" class="box" /><text x="530" y="71" class="m c">x₂ ≤ 0</text>
+    <path d="M505 84L402 128M555 84L658 128" class="l" marker-end="url(#a4)" /><text x="432" y="98" class="s e">203 rows</text><text x="628" y="98" class="s">197 rows</text>
+    {[[400, '−0.01 + 2.01 x₁', '−1.01 x₃', '−0.15 or 0.02'], [660, '4.04 + 2.03 x₁', '+0.98 x₃', '0.00']].map(([x, p, q, l]) => <g>
+      <rect x={+x - 78} y="134" width="156" height="36" class="box" style="stroke:var(--grid);fill:var(--grid-soft)" /><text x={x} y="158" class="mr c">{p}</text>
+      <path d={`M${x} 172V192`} class="l grid" marker-end="url(#ag4)" />
+      <rect x={+x - 78} y="196" width="156" height="36" class="box" style="stroke:var(--grid);fill:var(--grid-soft)" /><text x={x} y="220" class="mr c">{q}</text>
+      <path d={`M${x} 234V254`} class="l" marker-end="url(#a4)" />
+      <rect x={+x - 58} y="258" width="116" height="32" class="box" style="stroke:var(--sun);fill:var(--sun-soft)" /><text x={x} y="280" class="mr c">{l}</text>
+    </g>)}
+    <text x="310" y="157" class="s e">slope of x₁</text><text x="310" y="219" class="s e">slope of x₃</text><text x="310" y="279" class="s e">almost nothing left</text>
+  </Fragment>
+  <slot />
+</Fig>

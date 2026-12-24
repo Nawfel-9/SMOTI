@@ -1,0 +1,45 @@
+---
+title: The algorithm
+description: How the tree chooses its next node, and how a regression changes the data.
+---
+import Residual from '../../../components/figures/Residual.astro';
+import Eq from '../../../components/Eq.astro';
+
+The tree is built from the root down. At each node the algorithm finds the best line and the best split, scores both, and keeps the winner.
+
+## Subtracting a line
+
+<Residual>Real step on the data of figure 1. One line removes the overall slope (a). The jump, hidden before, becomes the main feature of what is left (b).</Residual>
+
+The line on variable <Eq inline tex="x_j" /> is the least squares fit. After it is chosen, the target keeps only the residual:
+
+<Eq tex={String.raw`y' = y - (\beta_0 + \beta_1 x_j)`} />
+
+The other continuous variables are changed too. Each loses the part that <Eq inline tex="x_j" /> already explains:
+
+<Eq tex={String.raw`x_k' = x_k - (\gamma_0 + \gamma_1 x_j) \qquad k \neq j`} />
+
+This second step matters when variables are correlated. Without it, the next line would explain the same effect twice. The coefficients <Eq inline tex={String.raw`\gamma`} /> are stored in the node and applied again at prediction time.
+
+## Choosing between a line and a split
+
+Both candidates are measured by the share of variance they remove, between 0 and 1. A weight <Eq inline tex={String.raw`\alpha`} /> sets the preference:
+
+<Eq tex={String.raw`\text{line} = \alpha \cdot \frac{SSE_{\text{before}} - SSE_{\text{after}}}{n \cdot \mathrm{Var}(y)} \qquad \text{split} = (1-\alpha)\cdot\frac{\mathrm{Var}(y) - \frac{n_L}{n}\mathrm{Var}(y_L) - \frac{n_R}{n}\mathrm{Var}(y_R)}{\mathrm{Var}(y)}`} />
+
+The higher score wins. With <Eq inline tex={String.raw`\alpha`} /> near 0 the result is an ordinary decision tree, and near 1 it is a multiple regression built one variable at a time.
+
+For a continuous variable, every midpoint between two consecutive values is tried as a threshold. For a categorical variable, categories are sorted by their mean target and split at the best position in that order.
+
+## When a branch stops
+
+A leaf is created when one of these conditions holds:
+
+- the maximum depth is reached
+- too few rows remain to divide
+- the target no longer varies
+- neither candidate reaches the minimum improvement
+
+## Difference from the original paper
+
+The published method evaluates a node one step ahead: a split is judged by how well lines fit on each side of it. This implementation judges each candidate by its immediate gain and adds the weight <Eq inline tex={String.raw`\alpha`} />. It is simpler, but it can miss a split whose only benefit is to allow two different slopes below it.

@@ -1,0 +1,66 @@
+---
+title: Installer et utiliser
+description: Ajuster un arbre SMOTI sur vos propres données.
+---
+
+## Installer
+
+Il faut Python 3.8 ou plus récent.
+
+```bash
+git clone https://github.com/Nawfel-9/SMOTI
+cd SMOTI
+pip install -r requirements.txt
+```
+
+## Ajuster un modèle
+
+```python
+import numpy as np
+from smoti import SMOTITreeRegressor
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(400, 3))
+y = 2 * X[:, 0] + 4 * (X[:, 1] > 0) + rng.normal(size=400) * 0.3
+
+model = SMOTITreeRegressor(max_depth=4, min_samples_leaf=10)
+model.fit(X, y)
+
+print(model.score(X, y))   # R²
+model.print_tree()         # la structure, en texte
+```
+
+## Paramètres
+
+| Paramètre | Défaut | Sens |
+|---|---|---|
+| `max_depth` | 10 | chemin le plus long, régressions et partitions comprises |
+| `min_samples_leaf` | 5 | nombre minimal de lignes de chaque côté d’une partition |
+| `min_samples_split` | 10 | nombre minimal de lignes pour continuer |
+| `min_improvement` | 0.01 | plus petit gain pondéré qui justifie un nœud |
+| `alpha` | 0.5 | préférence pour les droites (vers 1) ou les partitions (vers 0) |
+| `categorical_features` | aucun | numéros des colonnes à traiter comme catégories |
+
+Une colonne d’au plus 10 valeurs différentes, toutes entières, est traitée comme une catégorie même si vous ne l’indiquez pas.
+
+Commencez avec les valeurs par défaut. Si l’arbre est difficile à lire, augmentez `alpha`. S’il manque des groupes évidents, diminuez-le.
+
+## Méthodes
+
+| Méthode | Résultat |
+|---|---|
+| `fit(X, y)` | le modèle ajusté |
+| `predict(X)` | une valeur par ligne |
+| `score(X, y)` | R² |
+| `get_depth()`, `get_n_leaves()`, `get_n_nodes()` | taille de l’arbre |
+| `get_feature_importances()` | part des lignes qui passent par les nœuds utilisant chaque variable |
+
+## Exemples et mesures
+
+```bash
+python examples/example_node_types.py          # droites, sauts et données mixtes
+python examples/example_california_housing.py  # comparaison avec scikit-learn
+python docs/evaluation/evaluate.py             # tous les chiffres de ce site
+```
+
+Le code est dans `smoti/` : `tree.py` construit l’arbre, `node.py` contient les trois types de nœud, et `utils.py` cherche les droites et les seuils.

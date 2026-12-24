@@ -1,0 +1,28 @@
+---
+title: L’idée
+description: Pourquoi un seul type de nœud ne suffit pas.
+---
+import Nodes from '../../../../components/figures/Nodes.astro';
+
+Deux modèles simples dominent la régression sur données tabulaires, et chacun a un point aveugle.
+
+| Modèle | Point fort | Point aveugle |
+|---|---|---|
+| Régression linéaire | les pentes valables partout | les sauts et les différences entre groupes |
+| Arbre de décision | les sauts et les groupes | les pentes, approchées par beaucoup de petites marches |
+
+Les arbres de modèles combinent les deux en plaçant des modèles linéaires dans les feuilles. SMOTI va plus loin : **les droites peuvent apparaître partout dans l'arbre, pas seulement à la fin.** Une pente commune à toutes les lignes est captée une seule fois, près de la racine, au lieu d'être estimée de nouveau dans chaque feuille.
+
+## Trois types de nœud
+
+<Nodes>L'arbre est construit à partir de trois éléments. Seule la partition divise les données.</Nodes>
+
+Une **partition** fonctionne comme dans un arbre de décision. Elle compare une variable à un seuil, ou vérifie si une catégorie appartient à un ensemble, et envoie chaque ligne dans l'une des deux branches.
+
+Une **régression** ajuste une droite sur une variable. Toutes les lignes continuent ensemble, mais la cible est remplacée par ce que la droite n'a pas expliqué.
+
+Une **feuille** termine le chemin avec la moyenne de ce qui reste.
+
+## Faire une prédiction
+
+Une nouvelle ligne va de la racine à une feuille. Chaque régression sur son chemin ajoute la valeur de sa droite, et la feuille ajoute sa moyenne. La prédiction est la somme : elle se lit comme une courte formule, valable pour un groupe de lignes.

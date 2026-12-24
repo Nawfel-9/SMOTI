@@ -1,0 +1,31 @@
+---
+title: Discussion
+description: Quand utiliser SMOTI, ses limites et les améliorations possibles.
+---
+
+## Quand l’utiliser
+
+SMOTI convient quand le modèle doit être **lu par une personne** et que les données contiennent sans doute à la fois des tendances générales et des groupes. Le résultat est un petit ensemble de formules, avec les conditions où chacune s’applique.
+
+Préférez un autre modèle dans ces cas :
+
+- **Seule la précision compte.** Une forêt aléatoire était meilleure et 60 fois plus rapide sur California Housing.
+- **Les données sont volumineuses.** Le temps d’entraînement augmente bien plus vite que le nombre de lignes.
+- **Les relations ne sont ni droites ni en marches.** Les courbes doivent être coupées en morceaux, comme dans tout arbre.
+
+## Limites de cette implémentation
+
+| Limite | Effet |
+|---|---|
+| Chaque seuil recalcule la variance sur toute la colonne | L’entraînement est lent ; le temps croît avec le carré du nombre de lignes |
+| Sous la première régression, les coefficients portent sur des variables transformées | Avec des entrées corrélées, ce ne sont pas les pentes des variables d’origine |
+| Des entrées extrêmes prolongent les droites | Les prédictions peuvent sortir de l’intervalle d’entraînement |
+| Les valeurs manquantes ne sont pas gérées | Il faut les remplir avant |
+| Les catégories en texte ne sont pas gérées | Il faut les convertir en nombres |
+
+## Améliorations possibles
+
+1. **Des partitions plus rapides.** Des sommes cumulées donnent la variance des deux côtés sans relire les données. Chaque seuil coûterait quelques opérations, comme dans scikit-learn.
+2. **Un coup d’avance**, comme dans l’article d’origine, pour trouver les partitions qui séparent deux pentes.
+3. **L’élagage.** Retirer les nœuds inutiles sur des données mises de côté éviterait des partitions comme la dernière de la figure 4.
+4. **Des formules dans les variables d’origine**, affichées pour chaque feuille.

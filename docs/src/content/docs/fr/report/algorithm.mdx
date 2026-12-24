@@ -1,0 +1,45 @@
+---
+title: L’algorithme
+description: Comment l’arbre choisit le nœud suivant, et comment une régression modifie les données.
+---
+import Residual from '../../../../components/figures/Residual.astro';
+import Eq from '../../../../components/Eq.astro';
+
+L'arbre se construit à partir de la racine. À chaque nœud, l'algorithme cherche la meilleure droite et la meilleure partition, note les deux et garde la gagnante.
+
+## Soustraire une droite
+
+<Residual>Étape réelle sur les données de la figure 1. Une droite retire la pente générale (a). Le saut, caché auparavant, devient l'élément principal de ce qui reste (b).</Residual>
+
+La droite sur la variable <Eq inline tex="x_j" /> est ajustée par moindres carrés. Une fois choisie, la cible ne garde que le résidu :
+
+<Eq tex={String.raw`y' = y - (\beta_0 + \beta_1 x_j)`} />
+
+Les autres variables continues changent aussi. Chacune perd la part que <Eq inline tex="x_j" /> explique déjà :
+
+<Eq tex={String.raw`x_k' = x_k - (\gamma_0 + \gamma_1 x_j) \qquad k \neq j`} />
+
+Cette seconde étape compte quand les variables sont corrélées. Sans elle, la droite suivante expliquerait deux fois le même effet. Les coefficients <Eq inline tex={String.raw`\gamma`} /> sont gardés dans le nœud et appliqués de nouveau pendant la prédiction.
+
+## Choisir entre une droite et une partition
+
+Les deux candidates sont mesurées par la part de variance qu'elles retirent, entre 0 et 1. Un poids <Eq inline tex={String.raw`\alpha`} /> fixe la préférence :
+
+<Eq tex={String.raw`\text{droite} = \alpha \cdot \frac{SSE_{\text{avant}} - SSE_{\text{après}}}{n \cdot \mathrm{Var}(y)} \qquad \text{partition} = (1-\alpha)\cdot\frac{\mathrm{Var}(y) - \frac{n_G}{n}\mathrm{Var}(y_G) - \frac{n_D}{n}\mathrm{Var}(y_D)}{\mathrm{Var}(y)}`} />
+
+La note la plus haute gagne. Avec <Eq inline tex={String.raw`\alpha`} /> proche de 0, on obtient un arbre de décision ordinaire ; proche de 1, une régression multiple construite variable par variable.
+
+Pour une variable continue, chaque milieu entre deux valeurs consécutives est essayé comme seuil. Pour une variable catégorielle, les catégories sont triées selon leur cible moyenne et séparées à la meilleure position dans cet ordre.
+
+## Quand une branche s'arrête
+
+Une feuille est créée si l'une de ces conditions est vraie :
+
+- la profondeur maximale est atteinte
+- il reste trop peu de lignes à diviser
+- la cible ne varie plus
+- aucune candidate n'atteint l'amélioration minimale
+
+## Différence avec l'article d'origine
+
+La méthode publiée évalue un nœud avec un coup d'avance : une partition est jugée selon la qualité des droites de chaque côté. Cette implémentation juge chaque candidate sur son gain immédiat et ajoute le poids <Eq inline tex={String.raw`\alpha`} />. C'est plus simple, mais elle peut manquer une partition dont le seul intérêt est de permettre deux pentes différentes en dessous.

@@ -1,0 +1,21 @@
+---
+import Fig from '../Fig.astro';
+import data from '../../data/results.json';
+const r = data.housing.rows as Record<string, any>;
+const X = (v: number) => 70 + Math.log10(v) * 260, Y = (v: number) => 226 - (v - 0.56) * 1000;
+const sm = ['0.8', '0.65', '0.5', '0.35', '0.2'].map((a) => ({ a, leaf: r[`SMOTI ${a}`].leaf, r2: r[`SMOTI ${a}`].r2 }));
+---
+<Fig n={6} h={290} alt="Accuracy against number of leaves. SMOTI with 46 leaves equals a decision tree with 189 leaves; a random forest is better than both.">
+  <Fragment slot="art">
+    <text x="0" y="14" class="s">R² on test data</text>
+    {[0.56, 0.6, 0.64, 0.68, 0.72].map((v) => <g><path d={`M70 ${Y(v)}H740`} class="l thin" /><text x="60" y={Y(v) + 4} class="s e">{v.toFixed(2)}</text></g>)}
+    <path d={`M70 ${Y(r['Random forest'].r2)}H740`} class="l dash" /><text x="740" y={Y(r['Random forest'].r2) - 8} class="e">random forest, 50 trees</text>
+    <path d={'M' + sm.map((p) => `${X(p.leaf)} ${Y(p.r2)}`).join('L')} class="l grid" />
+    {sm.map((p) => <circle cx={X(p.leaf)} cy={Y(p.r2)} r="6" class="fgrid" />)}
+    <text x={X(2)} y={Y(sm[0].r2) + 24} class="gridt c">α = 0.8</text><text x={X(11)} y={Y(sm[1].r2) + 24} class="gridt c">0.65</text><text x={X(46)} y={Y(sm[2].r2) + 24} class="gridt c">0.5</text><text x={X(172)} y={Y(sm[3].r2) + 26} class="gridt c">0.35 and 0.2</text>
+    <circle cx={X(189)} cy={Y(r['Decision tree'].r2)} r="10" class="l sun" style="stroke-width:2.4" /><text x="740" y={Y(r['Decision tree'].r2) - 18} class="sunt e">decision tree</text>
+    <rect x={X(1) - 5} y={Y(r['Linear regression'].r2) - 5} width="10" height="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" /><text x={X(1) + 14} y={Y(r['Linear regression'].r2) + 5}>linear regression</text>
+    <path d="M70 226H740" class="l" />{[1, 3, 10, 30, 100].map((v) => <text x={X(v)} y="246" class="s c">{v}</text>)}<text x="740" y="270" class="s e">number of leaves, logarithmic scale</text>
+  </Fragment>
+  <slot />
+</Fig>
