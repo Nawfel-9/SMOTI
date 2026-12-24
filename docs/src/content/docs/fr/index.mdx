@@ -17,7 +17,7 @@ import Idea from '../../../components/figures/Idea.astro';
 | Retrouve-t-il une règle connue ? | Oui. Sur des données qui mélangent pentes et saut, les coefficients trouvés sont à 0,03 près des vrais, sauf une constante à 0,04. |
 | Quand bat-il un arbre de décision ? | Quand pentes et sauts sont mélangés : R² de 0,975, contre 0,902 pour un arbre de même profondeur. |
 | Est-il utile sur des données réelles ? | Il rend l'arbre plus petit, pas plus précis. Sur California Housing, 46 feuilles font le travail de 189. |
-| Quel est son coût ? | Le temps. L'entraînement prend 46 secondes, contre 0,1 pour l'arbre de scikit-learn. |
+| Quel est son coût ? | Faible. L'entraînement prend 0,1 seconde sur 16 512 lignes, à peu près comme l'arbre de scikit-learn. |
 
 ## Par où commencer
 

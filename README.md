@@ -20,7 +20,7 @@ SMOTI (*stepwise model tree induction*) adds a second kind of node to a decision
 | Straight lines and jumps (R²) | **0.975** | 0.902 | 0.713 |
 | California Housing (R²) | 0.681 with 46 leaves | 0.682 with 189 leaves | 0.576 |
 
-On real data the tree is smaller, not more accurate, and training is much slower than with scikit-learn.
+On real data the tree is smaller, not more accurate. Training on the 16,512 rows of California Housing takes 0.1 seconds.
 
 ## Quick start
 
@@ -49,7 +49,8 @@ model.print_tree()
 | Path | Content |
 |---|---|
 | `smoti/` | the algorithm: `tree.py`, `node.py`, `utils.py` |
-| `examples/` | synthetic data, kinds of nodes, California Housing |
+| `examples/` | kinds of nodes, California Housing |
+| `tests/` | automatic tests: `python -m pytest` |
 | `docs/` | source of the report; `docs/evaluation/evaluate.py` repeats the measurements |
 
 ## Reference

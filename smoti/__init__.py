@@ -1,16 +1,14 @@
 """
 SMOTI - Stepwise Model Tree Induction
 
-Implémentation de l'algorithme SMOTI pour la régression par arbres de modèles.
+Arbre de régression qui peut contenir des droites à tous les niveaux.
 
 Référence:
-    Malerba et al. (2004). Top-down induction of model trees with 
+    Malerba et al. (2004). Top-down induction of model trees with
     regression and splitting nodes. IEEE TPAMI, 26(5), 612-625.
 """
 
+from .node import LeafNode, RegressionNode, SplitNode
 from .tree import SMOTITreeRegressor
 
-__all__ = ["SMOTITreeRegressor"]
-
-from .tree import SMOTITreeRegressor
-from .node import RegressionNode, SplitNode, LeafNode
+__all__ = ["SMOTITreeRegressor", "RegressionNode", "SplitNode", "LeafNode"]

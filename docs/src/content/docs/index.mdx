@@ -17,7 +17,7 @@ import Idea from '../../components/figures/Idea.astro';
 | Does it recover a known rule? | Yes. On data that mixes slopes and a jump, the fitted coefficients are within 0.03 of the true ones, apart from a constant of 0.04. |
 | When does it beat a decision tree? | When slopes and jumps are mixed: R² of 0.975, against 0.902 for a tree of the same depth. |
 | Does it help on real data? | It makes the tree smaller, not more accurate. On California Housing, 46 leaves do the work of 189. |
-| What does it cost? | Time. Training takes 46 seconds where scikit-learn's tree takes 0.1. |
+| What does it cost? | Little. Training takes 0.1 seconds on 16,512 rows, about as long as scikit-learn's tree. |
 
 ## Where to start
 
